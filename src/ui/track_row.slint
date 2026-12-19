@@ -1,0 +1,105 @@
+import { Theme } from "theme.slint";
+import { TrackItem, Cover, IconButton, Icons } from "widgets.slint";
+import { Actions } from "actions.slint";
+
+// Строка трека: обложка, название, исполнитель, лайк, длительность.
+export component TrackRow inherits Rectangle {
+    in property <TrackItem> item;
+    in property <int> index;
+    height: Theme.row-height;
+    border-radius: 8px;
+    background: root.item.playing ? Theme.raised : (ta.has-hover ? #1a1a20 : transparent);
+    opacity: root.item.playable || root.item.playlist-id != 0 ? 1.0 : 0.4;
+    ta := TouchArea {
+        mouse-cursor: root.item.playable || root.item.playlist-id != 0 ? pointer : default;
+        clicked => {
+            if root.item.playlist-id != 0 { Actions.open-playlist(root.item.playlist-id); }
+            else if root.item.playable { Actions.play-track(root.index); }
+        }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button == PointerEventButton.right {
+                Actions.row-menu(root.item.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 12px;
+        alignment: stretch;
+        Cover {
+            source: root.item.art;
+            size: 40px;
+            y: (parent.height - self.height) / 2;
+            // Играющий трек: столбики волны поверх обложки.
+            if root.item.playing: Rectangle {
+                background: #000000a0;
+                Path {
+                    width: 18px;
+                    height: 18px;
+                    viewbox-width: 24;
+                    viewbox-height: 24;
+                    commands: Icons.bars;
+                    fill: Theme.accent;
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.item.title;
+                font-size: 14px;
+                color: root.item.playing ? Theme.accent : Theme.text;
+                overflow: elide;
+            }
+            HorizontalLayout {
+                spacing: 0px;
+                artist := Text {
+                    text: root.item.playlist-id != 0 ? "Плейлист · " + root.item.artist : root.item.artist;
+                    font-size: 12px;
+                    color: artist-ta.has-hover ? Theme.text : Theme.muted;
+                    overflow: elide;
+                    horizontal-stretch: 0;
+                    artist-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { Actions.open-artist(root.item.artist-id); }
+                    }
+                }
+                // Репост — в той же строке, тише имени исполнителя.
+                if root.item.repost-by != "": Text {
+                    text: "  ·  репост " + root.item.repost-by;
+                    font-size: 12px;
+                    color: Theme.wave-idle.brighter(0.6);
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+                if root.item.repost-by == "": Rectangle { horizontal-stretch: 1; }
+            }
+        }
+        if !root.item.playable && root.item.playlist-id == 0: Text {
+            text: "Недоступно";
+            font-size: 11px;
+            color: Theme.muted;
+            vertical-alignment: center;
+        }
+        if root.item.playlist-id == 0: IconButton {
+            svg: Icons.heart;
+            outline: !root.item.liked;
+            size: 14px;
+            active: root.item.liked;
+            icon-color: Theme.muted;
+            y: (parent.height - self.height) / 2;
+            clicked => { Actions.toggle-like(root.item.id); }
+        }
+        Text {
+            text: root.item.duration;
+            font-size: 12px;
+            color: Theme.muted;
+            vertical-alignment: center;
+            min-width: 44px;
+            horizontal-alignment: right;
+        }
+    }
+}

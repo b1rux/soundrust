@@ -1,0 +1,31 @@
+// Действия интерфейса; обработчики задаёт Rust (src/ui/app.rs).
+export global Actions {
+    callback play-track(int);
+    callback toggle-like(int);
+    callback open-artist(int);
+    callback open-playlist(int);
+    callback navigate(string);
+    callback load-more();
+    callback seek(float);
+    callback play-pause();
+    callback next();
+    callback prev();
+    callback set-volume(float);
+    callback toggle-shuffle();
+    callback cycle-repeat();
+    callback open-on-soundcloud(int);
+    callback play-next(int);
+    callback row-menu(int, length, length);
+    callback open-now-playing();
+    callback close-now-playing();
+    callback login();
+    callback logout();
+    callback search(string);
+    callback search-tab(string);
+    callback profile-tab(string);
+    callback toggle-follow();
+    callback back();
+    callback list-scrolled(float, float);
+    callback play-all();
+    callback play-playlist(int);
+}

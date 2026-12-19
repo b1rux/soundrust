@@ -1,0 +1,8 @@
+{"id":123,"kind":"track","title":"Deep Blue","duration":302000,"artwork_url":"https://i1.sndcdn.com/artworks-abc-large.jpg","waveform_url":"https://wave.sndcdn.com/abc_m.json","permalink_url":"https://soundcloud.com/artist/deep-blue","policy":"ALLOW",
+ "user":{"id":7,"username":"Ambient Set","avatar_url":"https://i1.sndcdn.com/avatars-x-large.jpg","permalink_url":"https://soundcloud.com/artist"},
+ "media":{"transcodings":[
+  {"url":"https://api-v2.soundcloud.com/media/soundcloud:tracks:123/a/stream/hls","preset":"opus_0_0","format":{"protocol":"hls","mime_type":"audio/ogg; codecs=\"opus\""}},
+  {"url":"https://api-v2.soundcloud.com/media/soundcloud:tracks:123/b/stream/hls","preset":"mp3_0_0","format":{"protocol":"hls","mime_type":"audio/mpeg"}},
+  {"url":"https://api-v2.soundcloud.com/media/soundcloud:tracks:123/c/stream/hls","preset":"aac_160k","format":{"protocol":"hls","mime_type":"audio/mp4; codecs=\"mp4a.40.2\""}},
+  {"url":"https://api-v2.soundcloud.com/media/soundcloud:tracks:123/d/stream/progressive","preset":"mp3_0_0","format":{"protocol":"progressive","mime_type":"audio/mpeg"}}
+ ]}}

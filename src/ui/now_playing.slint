@@ -1,0 +1,79 @@
+import { Theme } from "theme.slint";
+import { IconButton, Icons, Waveform } from "widgets.slint";
+import { Actions } from "actions.slint";
+
+// Полноэкранный режим: крупная обложка, фон — цвет обложки, большая волна.
+export component NowPlaying inherits Rectangle {
+    in property <color> tint;
+    in property <string> title;
+    in property <string> artist;
+    in property <int> id;
+    in property <image> art;
+    in property <bool> liked;
+    in property <bool> playing;
+    in property <string> position-text;
+    in property <string> duration-text;
+    in property <float> progress;
+    in property <[float]> peaks;
+
+    // Цвет фона плавно перетекает при смене трека.
+    property <color> shown: root.tint;
+    animate shown { duration: 400ms; easing: ease-in-out; }
+
+    background: @radial-gradient(circle, root.shown 0%, root.shown.darker(60%) 45%, #0d0b16 100%);
+    TouchArea { } // клики не проходят к списку под экраном
+
+    IconButton {
+        x: 16px;
+        y: 16px;
+        svg: Icons.back;
+        icon-color: #ffffff;
+        size: 18px;
+        clicked => { Actions.close-now-playing(); }
+    }
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 16px;
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: min(300px, root.height - 300px);
+                height: self.width;
+                border-radius: 14px;
+                background: #ffffff10;
+                clip: true;
+                Image { source: root.art; width: parent.width; height: parent.height; image-fit: cover; }
+            }
+        }
+        VerticalLayout {
+            spacing: 4px;
+            Text { text: root.title; color: #ffffff; font-size: 22px; font-weight: 600; horizontal-alignment: center; overflow: elide; }
+            Text { text: root.artist; color: #ffffffa0; font-size: 15px; horizontal-alignment: center; overflow: elide; }
+        }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 10px;
+            Text { text: root.position-text; color: #ffffffa0; font-size: 12px; vertical-alignment: center; }
+            Waveform {
+                width: root.width * 0.6;
+                height: 56px;
+                peaks: root.peaks;
+                progress: root.progress;
+                played: #ffffff;
+                idle: #ffffff38;
+                seek(f) => { Actions.seek(f); }
+            }
+            Text { text: root.duration-text; color: #ffffffa0; font-size: 12px; vertical-alignment: center; }
+        }
+        HorizontalLayout {
+            alignment: center;
+            spacing: 18px;
+            IconButton { svg: Icons.prev; size: 22px; icon-color: #ffffff; clicked => { Actions.prev(); } }
+            IconButton { svg: root.playing ? Icons.pause : Icons.play; size: 30px; icon-color: #ffffff; clicked => { Actions.play-pause(); } }
+            IconButton { svg: Icons.next; size: 22px; icon-color: #ffffff; clicked => { Actions.next(); } }
+            IconButton { svg: Icons.heart; outline: !root.liked; size: 20px; active: root.liked; icon-color: #ffffff; clicked => { Actions.toggle-like(root.id); } }
+            IconButton { icon: "↗"; size: 18px; icon-color: #ffffffa0; clicked => { Actions.open-on-soundcloud(root.id); } }
+        }
+    }
+}
